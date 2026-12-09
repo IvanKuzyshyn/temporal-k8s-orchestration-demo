@@ -40,7 +40,12 @@ func NewKubernetes(client kubernetes.Interface, namespaceSelector string) *Kuber
 	if namespaceSelector == "" {
 		namespaceSelector = defaultNamespaceSelector
 	}
-	return &Kubernetes{client: client, selector: namespaceSelector, now: time.Now, snapshot: Snapshot{Problems: []string{"discovery has not synchronized"}}}
+	return &Kubernetes{
+		client:   client,
+		selector: namespaceSelector,
+		now:      time.Now,
+		snapshot: Snapshot{Problems: []string{"discovery has not synchronized"}},
+	}
 }
 func (k *Kubernetes) Snapshot() Snapshot {
 	k.mu.RLock()
@@ -277,7 +282,11 @@ func (d *discoveryCache) readinessLocked(now time.Time) (bool, string) {
 	}
 	return true, ""
 }
-func (d *discoveryCache) stop() { d.cancel(); <-d.done; d.watchers.Wait() }
+func (d *discoveryCache) stop() {
+	d.cancel()
+	<-d.done
+	d.watchers.Wait()
+}
 
 func (k *Kubernetes) Run(ctx context.Context) error {
 	selector, err := labels.Parse(k.selector)

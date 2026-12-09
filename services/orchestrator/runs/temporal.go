@@ -64,7 +64,12 @@ func (t *Temporal) Get(ctx context.Context, id string) (Execution, error) {
 	}
 	status := info.Status
 	switch status {
-	case enumspb.WORKFLOW_EXECUTION_STATUS_RUNNING, enumspb.WORKFLOW_EXECUTION_STATUS_COMPLETED, enumspb.WORKFLOW_EXECUTION_STATUS_FAILED, enumspb.WORKFLOW_EXECUTION_STATUS_CANCELED, enumspb.WORKFLOW_EXECUTION_STATUS_TERMINATED, enumspb.WORKFLOW_EXECUTION_STATUS_TIMED_OUT:
+	case enumspb.WORKFLOW_EXECUTION_STATUS_RUNNING,
+		enumspb.WORKFLOW_EXECUTION_STATUS_COMPLETED,
+		enumspb.WORKFLOW_EXECUTION_STATUS_FAILED,
+		enumspb.WORKFLOW_EXECUTION_STATUS_CANCELED,
+		enumspb.WORKFLOW_EXECUTION_STATUS_TERMINATED,
+		enumspb.WORKFLOW_EXECUTION_STATUS_TIMED_OUT:
 	default:
 		return invalid()
 	}
@@ -73,7 +78,11 @@ func (t *Temporal) Get(ctx context.Context, id string) (Execution, error) {
 	// Pin the described run ID, never a mutable "latest execution" result handle.
 	if status == enumspb.WORKFLOW_EXECUTION_STATUS_COMPLETED {
 		var result contracts.ParentResult
-		if err := t.client.GetWorkflow(ctx, id, run.RunID).GetWithOptions(ctx, &result, client.WorkflowRunGetOptions{DisableFollowingRuns: true}); err != nil {
+		if err := t.client.GetWorkflow(ctx, id, run.RunID).GetWithOptions(
+			ctx,
+			&result,
+			client.WorkflowRunGetOptions{DisableFollowingRuns: true},
+		); err != nil {
 			return Execution{}, sdkError(err)
 		}
 		run.Result = &result
@@ -96,7 +105,13 @@ func sdkError(err error) error {
 		return ErrAlreadyExists
 	case errors.As(err, &missing):
 		return ErrNotFound
-	case errors.As(err, &namespaceMissing), errors.As(err, &unavailable), errors.As(err, &deadline), errors.As(err, &exhausted), errors.As(err, &canceled), errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
+	case errors.As(err, &namespaceMissing),
+		errors.As(err, &unavailable),
+		errors.As(err, &deadline),
+		errors.As(err, &exhausted),
+		errors.As(err, &canceled),
+		errors.Is(err, context.DeadlineExceeded),
+		errors.Is(err, context.Canceled):
 		return ErrUnavailable
 	default:
 		return err

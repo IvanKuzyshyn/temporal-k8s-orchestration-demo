@@ -36,7 +36,13 @@ func (a *Activities) Example(ctx context.Context, input contracts.ChildInput) (c
 		return contracts.ChildResult{}, err
 	}
 	info := activity.GetInfo(ctx)
-	activity.GetLogger(ctx).Info("example activity started", "worker", a.workerName, "workflowID", info.WorkflowExecution.ID, "runID", info.WorkflowExecution.RunID, "activityID", info.ActivityID, "taskQueue", info.TaskQueue)
+	activity.GetLogger(ctx).Info("example activity started",
+		"worker", a.workerName,
+		"workflowID", info.WorkflowExecution.ID,
+		"runID", info.WorkflowExecution.RunID,
+		"activityID", info.ActivityID,
+		"taskQueue", info.TaskQueue,
+	)
 	timer := time.NewTimer(a.duration)
 	defer timer.Stop()
 	heartbeat := time.NewTicker(2 * time.Second)

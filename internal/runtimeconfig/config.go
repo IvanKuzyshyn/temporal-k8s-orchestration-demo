@@ -23,7 +23,12 @@ func Load(role string, getenv func(string) string) (Config, error) {
 		}
 		return fallback
 	}
-	c := Config{TemporalAddress: value("TEMPORAL_ADDRESS", "temporal.temporal.svc.cluster.local:7233"), TemporalNamespace: value("TEMPORAL_NAMESPACE", "default"), WorkerNamespaceSelector: value("WORKER_NAMESPACE_SELECTOR", "temporal-demo.io/worker-namespace=true"), WorkerName: getenv("WORKER_NAME")}
+	c := Config{
+		TemporalAddress:         value("TEMPORAL_ADDRESS", "temporal.temporal.svc.cluster.local:7233"),
+		TemporalNamespace:       value("TEMPORAL_NAMESPACE", "default"),
+		WorkerNamespaceSelector: value("WORKER_NAMESPACE_SELECTOR", "temporal-demo.io/worker-namespace=true"),
+		WorkerName:              getenv("WORKER_NAME"),
+	}
 	var err error
 	if _, err := labels.Parse(c.WorkerNamespaceSelector); err != nil {
 		return Config{}, fmt.Errorf("invalid WORKER_NAMESPACE_SELECTOR: %w", err)
@@ -32,7 +37,14 @@ func Load(role string, getenv func(string) string) (Config, error) {
 	case "worker":
 		c.TaskQueue = value("TASK_QUEUE", c.WorkerName+".v1.temporal")
 		c.HTTPAddr = value("HTTP_ADDR", ":8081")
-		_, err = plan.Build([]plan.Registration{{SchemaVersion: "1", WorkerName: c.WorkerName, TaskQueue: c.TaskQueue, WorkflowType: "ExampleChildWorkflow", SourceServiceName: c.WorkerName, SourceServiceNamespace: "worker"}})
+		_, err = plan.Build([]plan.Registration{{
+			SchemaVersion:          "1",
+			WorkerName:             c.WorkerName,
+			TaskQueue:              c.TaskQueue,
+			WorkflowType:           "ExampleChildWorkflow",
+			SourceServiceName:      c.WorkerName,
+			SourceServiceNamespace: "worker",
+		}})
 		if err != nil {
 			return Config{}, fmt.Errorf("invalid worker identity/queue: %w", err)
 		}
