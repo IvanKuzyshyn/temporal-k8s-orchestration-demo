@@ -45,7 +45,11 @@ func TestKubernetesCacheViewFencesWatchChanges(t *testing.T) {
 			var consumed cacheView
 			g.Eventually(func() bool { consumed = d.view(time.Now()); return consumed.synced }, 5*time.Second).Should(gomega.BeTrue())
 			g.Expect(consumed.objects).To(gomega.HaveLen(1))
-			matches := func(v cacheView) bool { d.mu.Lock(); defer d.mu.Unlock(); return d.matchesLocked(v, time.Now()) }
+			matches := func(v cacheView) bool {
+				d.mu.Lock()
+				defer d.mu.Unlock()
+				return d.matchesLocked(v, time.Now())
+			}
 			g.Expect(matches(consumed)).To(gomega.BeTrue())
 			if resource == "namespaces" {
 				w.Add(namespace("b"))

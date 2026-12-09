@@ -134,7 +134,14 @@ func run(ctx context.Context, role string, c runtimeconfig.Config, logger *slog.
 	h := &health{}
 	// Serve liveness throughout bounded startup; readiness cannot touch the client
 	// until the starting->polling transition publishes the initialized connection.
-	srv := &http.Server{Addr: c.HTTPAddr, Handler: h.router(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
+	srv := &http.Server{
+		Addr:              c.HTTPAddr,
+		Handler:           h.router(),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
 	// Publish the API handler exactly once after the client gateway exists.
 	// New starts get503 until polling begins; liveness is available throughout.
 	type route struct{ handler http.Handler }
@@ -155,7 +162,11 @@ func run(ctx context.Context, role string, c runtimeconfig.Config, logger *slog.
 		attempt, done := context.WithTimeout(ctx, 5*time.Second)
 		defer done()
 		var e error
-		temporal, e = dial(attempt, client.Options{HostPort: c.TemporalAddress, Namespace: c.TemporalNamespace, Logger: sdklog.NewStructuredLogger(logger)})
+		temporal, e = dial(attempt, client.Options{
+			HostPort:  c.TemporalAddress,
+			Namespace: c.TemporalNamespace,
+			Logger:    sdklog.NewStructuredLogger(logger),
+		})
 		if e != nil {
 			logger.Warn("Temporal connection unavailable; retrying")
 			return e
@@ -188,7 +199,10 @@ func run(ctx context.Context, role string, c runtimeconfig.Config, logger *slog.
 		handler.Store(route{api.New(provider, runs.New(provider, runs.NewTemporal(temporal)), h.ready)})
 	} else {
 		poller.RegisterWorkflowWithOptions(child.Child, workflow.RegisterOptions{Name: contracts.ChildWorkflowName})
-		poller.RegisterActivityWithOptions(activities.New(c.WorkerName, 5*time.Second).Example, activity.RegisterOptions{Name: contracts.ExampleActivityName})
+		poller.RegisterActivityWithOptions(
+			activities.New(c.WorkerName, 5*time.Second).Example,
+			activity.RegisterOptions{Name: contracts.ExampleActivityName},
+		)
 	}
 	defer func() {
 		h.state.Store(workerStopped)

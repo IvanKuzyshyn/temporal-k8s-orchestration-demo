@@ -19,7 +19,15 @@ func ValidateSnapshot(snapshot Snapshot) (plan.Plan, error) {
 	p := cloneSnapshot(snapshot).Plan
 	registrations := make([]plan.Registration, 0, len(p.Nodes))
 	for _, n := range p.Nodes {
-		registrations = append(registrations, plan.Registration{SchemaVersion: p.SchemaVersion, WorkerName: n.Name, TaskQueue: n.TaskQueue, WorkflowType: n.WorkflowType, RunAfter: strings.Join(n.Dependencies, ","), SourceServiceName: n.Name, SourceServiceNamespace: n.Name})
+		registrations = append(registrations, plan.Registration{
+			SchemaVersion:          p.SchemaVersion,
+			WorkerName:             n.Name,
+			TaskQueue:              n.TaskQueue,
+			WorkflowType:           n.WorkflowType,
+			RunAfter:               strings.Join(n.Dependencies, ","),
+			SourceServiceName:      n.Name,
+			SourceServiceNamespace: n.Name,
+		})
 	}
 	canonical, err := plan.Build(registrations)
 	if err != nil || !reflect.DeepEqual(canonical, p) {

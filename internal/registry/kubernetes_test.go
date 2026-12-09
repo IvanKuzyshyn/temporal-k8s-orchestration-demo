@@ -47,7 +47,10 @@ func startRegistry(t *testing.T, c *fake.Clientset) *Kubernetes {
 	return k
 }
 func validSnapshot(k *Kubernetes, n int) func() bool {
-	return func() bool { s := k.Snapshot(); return s.Synced && len(s.Problems) == 0 && len(s.Plan.Nodes) == n }
+	return func() bool {
+		s := k.Snapshot()
+		return s.Synced && len(s.Problems) == 0 && len(s.Plan.Nodes) == n
+	}
 }
 func problems(k *Kubernetes) string { return strings.Join(k.Snapshot().Problems, "; ") }
 

@@ -11,7 +11,16 @@ import (
 // Registrations are trusted Kyverno output, not cryptographic Service provenance.
 // No Service read is required or allowed here. Build is the sole graph authority.
 func decode(cm *core.ConfigMap) (plan.Registration, error) {
-	fields := []string{"schemaVersion", "workerName", "taskQueue", "workflowType", "runAfter", "sourceServiceName", "sourceServiceNamespace", "sourceServiceUID"}
+	fields := []string{
+		"schemaVersion",
+		"workerName",
+		"taskQueue",
+		"workflowType",
+		"runAfter",
+		"sourceServiceName",
+		"sourceServiceNamespace",
+		"sourceServiceUID",
+	}
 	bad := func(reason string) (plan.Registration, error) {
 		return plan.Registration{}, fmt.Errorf("ConfigMap %s/%s: %s", cm.Namespace, cm.Name, reason)
 	}
@@ -23,7 +32,16 @@ func decode(cm *core.ConfigMap) (plan.Registration, error) {
 			return bad("missing " + key)
 		}
 	}
-	r := plan.Registration{SchemaVersion: cm.Data["schemaVersion"], WorkerName: cm.Data["workerName"], TaskQueue: cm.Data["taskQueue"], WorkflowType: cm.Data["workflowType"], RunAfter: cm.Data["runAfter"], SourceServiceName: cm.Data["sourceServiceName"], SourceServiceNamespace: cm.Data["sourceServiceNamespace"], SourceServiceUID: cm.Data["sourceServiceUID"]}
+	r := plan.Registration{
+		SchemaVersion:          cm.Data["schemaVersion"],
+		WorkerName:             cm.Data["workerName"],
+		TaskQueue:              cm.Data["taskQueue"],
+		WorkflowType:           cm.Data["workflowType"],
+		RunAfter:               cm.Data["runAfter"],
+		SourceServiceName:      cm.Data["sourceServiceName"],
+		SourceServiceNamespace: cm.Data["sourceServiceNamespace"],
+		SourceServiceUID:       cm.Data["sourceServiceUID"],
+	}
 	if cm.Namespace == "" || r.SourceServiceNamespace != cm.Namespace {
 		return bad("source namespace must equal actual namespace")
 	}

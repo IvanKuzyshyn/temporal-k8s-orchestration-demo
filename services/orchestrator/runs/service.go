@@ -58,7 +58,10 @@ func ValidKey(key string) bool {
 	}
 	return true
 }
-func hash(data []byte) string { sum := sha256.Sum256(data); return hex.EncodeToString(sum[:]) }
+func hash(data []byte) string {
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
+}
 func (s *Service) Start(ctx context.Context, key string) (Run, error) {
 	if key != "" && !ValidKey(key) {
 		return Run{}, ErrBadRequest
